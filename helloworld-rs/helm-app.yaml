@@ -1,0 +1,15 @@
+build:
+  uri: https://github.com/jmesnil/quickstart.git
+  ref: wildfly-maven-plugin-cloud
+  mode: s2i
+  env:
+    - name: MAVEN_ARGS_APPEND
+      value: '-am -pl helloworld-rs -gs /opt/app-root/src/settings.xml'
+    - name: ARTIFACT_DIR
+      value: helloworld-rs/target
+  s2i:
+    version: latest
+    builderImage: quay.io/jfdenise/wildfly-s2i-jdk11
+    runtimeImage: quay.io/jfdenise/wildfly-runtime-jre11
+deploy:
+  replicas: 1

@@ -119,7 +119,7 @@
                             <plugin-options>
                                 <jboss-fork-embedded>true</jboss-fork-embedded>
                             </plugin-options>
-                            <runtime-name>ROOT.war</runtime-name>
+                            <filename>ROOT.war</filename>
                         </configuration>
                         <executions>
                             <execution>
@@ -133,4 +133,5 @@
             </build>
         </profile>
     </profiles>
+
 </project>
