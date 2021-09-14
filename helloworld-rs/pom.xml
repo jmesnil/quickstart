@@ -114,6 +114,7 @@
                             <server-configuration>
                                 <layers>
                                     <layer>jaxrs-server</layer>
+                                    <layers>observability</layers>
                                 </layers>
                             </server-configuration>
                             <plugin-options>

@@ -1,0 +1,72 @@
+# Deploy on OpenShift with the new wildfly-maven-plugin
+
+## Prerequisites
+
+Follow instructions at https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages#authenticating-to-github-packages
+and add your credentials to your `~/.m2/settings.xml`:
+
+[source]
+----
+    <server>
+      <id>github</id>
+      <username>your_github_username</username>
+      <password>your_personal_github_token</password>
+    </server>
+----
+
+Test that you can install SNAPSHOT of the plugin by running:
+
+[source]
+----
+$ mvn clean package
+$ ./target/server/bin/standalone.sh
+----
+
+Add your `settings.xml` to OpenShift with:
+
+
+## Deploy on OpenShift
+
+
+[source]
+----
+oc create secret generic settings-mvn --from-file=settings.xml=$HOME/.m2/settings.xml
+----
+
+Use the Helm Chart file `helm-app.yaml` to create a Helm Release named `hellorworld-rs`.
+
+We need to edit the `BuildConfig` that are not suited for the new images:
+
+[source]
+----
+$ oc edit bc helloworld-rs-build-artifacts
+
+# Add the following to the spec.source section:
+
+    secrets:
+      - secret:
+          name: settings-mvn
+
+$ oc edit bc helloworld-rs
+
+# Edit the spec.source section and replace it with:
+
+  source:
+    type: Dockerfile
+    dockerfile: |-
+      FROM quay.io/jfdenise/wildfly-runtime-jre11
+
+      COPY --chown=jboss:root /server $JBOSS_HOME
+      RUN chmod -R ug+rwX $JBOSS_HOME
+    images:
+      - from:
+          kind: ImageStreamTag
+          name: 'helloworld-rs-build-artifacts:latest'
+        paths:
+          - sourcePath: /opt/server/
+            destinationDir: .
+----
+
+With these changes, you will be able to build the application image.
+
+
