@@ -18,7 +18,7 @@ Test that you can install SNAPSHOT of the plugin by running:
 
 [source]
 ----
-$ mvn clean package
+$ mvn clean package -P openshift -P cloud
 $ ./target/server/bin/standalone.sh
 ----
 
@@ -67,6 +67,6 @@ $ oc edit bc helloworld-rs
             destinationDir: .
 ----
 
-With these changes, you will be able to build the application image.
+With these changes, you will be able to build the application image and deploy it.
 
 
