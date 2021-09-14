@@ -121,6 +121,7 @@
                                 <jboss-fork-embedded>true</jboss-fork-embedded>
                             </plugin-options>
                             <filename>ROOT.war</filename>
+                            <runtime-name>ROOT.war</runtime-name>
                         </configuration>
                         <executions>
                             <execution>
