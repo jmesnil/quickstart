@@ -140,34 +140,39 @@
         </dependency>
     </dependencies>
 
-    <build>
-      <plugins>
-        <plugin>
-          <groupId>org.wildfly.plugins</groupId>
-          <artifactId>wildfly-maven-plugin</artifactId>
-          <version>3.0.0.Alpha1</version>
-          <configuration>
-            <feature-packs>
-              <feature-pack>
-                <location>org.wildfly:wildfly-ee-galleon-pack:26.0.0.Beta1-SNAPSHOT</location>
-              </feature-pack>
-            </feature-packs>
-            <layers>
-              <layer>jaxrs-server</layer>
-            </layers>
-            <runtime-name>ROOT.war</runtime-name>
-          </configuration>
-          <executions>
-            <execution>
-              <goals>
-                <goal>package</goal>
-              </goals>
-            </execution>
-          </executions>
-       </plugin>
-   </plugins>
-</build>
-
-  
-
+    <profiles>
+        <profile>
+            <id>cloud</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.wildfly.plugins</groupId>
+                        <artifactId>wildfly-maven-plugin</artifactId>
+                        <version>3.0.0.Alpha1</version>
+                        <configuration>
+                            <feature-packs>
+                                <feature-pack>
+                                    <location>org.wildfly.cloud:wildfly-cloud-galleon-pack:1.0.0.Alpha1</location>
+                                </feature-pack>
+                                <feature-pack>
+                                    <location>org.wildfly:wildfly-ee-galleon-pack:26.0.0.Beta1-SNAPSHOT</location>
+                                </feature-pack>
+                            </feature-packs>
+                            <layers>
+                                <layer>cloud-server</layer>
+                            </layers>
+                            <runtime-name>ROOT.war</runtime-name>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>package</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
