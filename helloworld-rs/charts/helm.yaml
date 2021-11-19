@@ -1,0 +1,8 @@
+build:
+  uri: https://github.com/jmesnil/quickstart.git
+  ref: EAP7-1843
+  contextDir: helloworld-rs
+  s2i:
+   builderImage: quay.io/jfdenise/wildfly-s2i-jdk11
+   runtimeImage: quay.io/jfdenise/wildfly-runtime-jdk11
+   version: latest

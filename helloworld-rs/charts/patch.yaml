@@ -1,0 +1,13 @@
+spec:
+  source:
+    dockerfile: |-
+      FROM quay.io/jfdenise/wildfly-runtime-jdk11:latest
+      COPY --chown=jboss:root /server $JBOSS_HOME
+      RUN chmod -R ug+rwX $JBOSS_HOME
+    images:
+      - from:
+          kind: ImageStreamTag
+          name: 'wildfly-build-artifacts:latest'
+        paths:
+          - sourcePath: /opt/server/
+            destinationDir: .
