@@ -149,6 +149,11 @@
       <artifactId>commons-logging-jboss-logging</artifactId>
       <scope>test</scope>
     </dependency>
+        <dependency>
+            <groupId>org.wildfly.arquillian</groupId>
+            <artifactId>wildfly-arquillian-common</artifactId>
+            <scope>test</scope>
+        </dependency>
   </dependencies>
 
   <build>
@@ -251,14 +256,12 @@
           </build>
       </profile>
       <profile>
-          <!-- An optional Arquillian testing profile that executes tests in your JBoss EAP instance.
-               This profile will start a new JBoss EAP instance, and execute the test, shutting it down when done.
-               Run with: mvn clean verify -Parq-managed -->
-          <id>arq-managed</id>
+          <id>managed-test</id>
           <dependencies>
               <dependency>
                   <groupId>org.wildfly.arquillian</groupId>
-                  <artifactId>wildfly-arquillian-container-managed</artifactId>
+                  <artifactId>wildfly-arquillian-container-bootable</artifactId>
+                  <version>3.0.1.Final</version>
                   <scope>test</scope>
               </dependency>
           </dependencies>
@@ -268,11 +271,22 @@
                       <groupId>org.apache.maven.plugins</groupId>
                       <artifactId>maven-failsafe-plugin</artifactId>
                       <version>${version.failsafe.plugin}</version>
+                      <configuration>
+                          <environmentVariables>
+                              <JBOSS_HOME>${project.build.directory}/wildfly-it</JBOSS_HOME>
+                          </environmentVariables>
+                          <systemPropertyVariables>
+                              <install.dir>${project.build.directory}/wildfly-it</install.dir>
+                              <bootable.jar>${project.build.directory}/${project.build.finalName}-bootable.jar</bootable.jar>
+                          </systemPropertyVariables>
+                          <includes>
+                              <include>**/managed/*</include>
+                          </includes>
+                      </configuration>
                       <executions>
                           <execution>
                               <goals>
                                   <goal>integration-test</goal>
-                                  <goal>verify</goal>
                               </goals>
                           </execution>
                       </executions>
@@ -280,28 +294,24 @@
               </plugins>
           </build>
       </profile>
+
       <profile>
-          <!-- An optional Arquillian testing profile that executes tests in a remote JBoss EAP instance.
-               Run with: mvn clean verify -Parq-remote -->
-          <id>arq-remote</id>
-          <dependencies>
-              <dependency>
-                  <groupId>org.wildfly.arquillian</groupId>
-                  <artifactId>wildfly-arquillian-container-remote</artifactId>
-                  <scope>test</scope>
-              </dependency>
-          </dependencies>
+          <id>remote-test</id>
           <build>
               <plugins>
                   <plugin>
                       <groupId>org.apache.maven.plugins</groupId>
                       <artifactId>maven-failsafe-plugin</artifactId>
                       <version>${version.failsafe.plugin}</version>
+                      <configuration>
+                          <excludes>
+                              <exclude>**/managed/*</exclude>
+                          </excludes>
+                      </configuration>
                       <executions>
                           <execution>
                               <goals>
                                   <goal>integration-test</goal>
-                                  <goal>verify</goal>
                               </goals>
                           </execution>
                       </executions>
@@ -310,5 +320,4 @@
           </build>
       </profile>
   </profiles>
-
 </project>

@@ -1,29 +1,23 @@
 package org.wildfly.quickstarts.microprofile.config;
 
-import org.jboss.arquillian.container.test.api.Deployment;
-import org.jboss.arquillian.container.test.api.RunAsClient;
-import org.jboss.arquillian.junit.Arquillian;
-import org.jboss.arquillian.test.api.ArquillianResource;
-import org.jboss.shrinkwrap.api.ShrinkWrap;
-import org.jboss.shrinkwrap.api.asset.EmptyAsset;
-import org.jboss.shrinkwrap.api.spec.JavaArchive;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.wildfly.quickstarts.microprofile.config.custom.CustomPropertiesFileProvider;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.wildfly.quickstarts.microprofile.config.custom.CustomPropertiesFileProvider;
 
 /**
  * Simple tests for MicroProfile Config quickstart. Arquillian deploys an WAR archive to the application server, which
@@ -32,14 +26,9 @@ import java.nio.file.Paths;
  * @author <a href="mstefank@redhat.com">Martin Stefanko</a>
  *
  */
-@RunWith(Arquillian.class)
-@RunAsClient
 public class MicroProfileConfigIT {
 
-    @ArquillianResource
-    private URL deploymentURL;
-
-    private Client client;
+    protected Client client;
 
     @Before
     public void before() throws MalformedURLException {
@@ -53,30 +42,26 @@ public class MicroProfileConfigIT {
         }
     }
 
-    /**
-     * Constructs a deployment archive
-     *
-     * @return the deployment archive
-     */
-    @Deployment
-    public static JavaArchive createDeployment() {
-        return ShrinkWrap.create(JavaArchive.class)
-            .addPackages(true, ConfigResource.class.getPackage())
-            .addAsResource("META-INF/microprofile-config.properties")
-            .addAsResource("META-INF/services/org.eclipse.microprofile.config.spi.ConfigSource")
-            .addAsResource("META-INF/services/org.eclipse.microprofile.config.spi.ConfigSourceProvider")
-            .addAsResource("META-INF/services/org.eclipse.microprofile.config.spi.Converter")
-            // enable CDI
-            .addAsManifestResource(EmptyAsset.INSTANCE, "beans.xml");
+    protected URI getHTTPEndpoint() {
+        String host = System.getenv("SERVER_HOST");
+        if (host == null) {
+            host = "http://localhost:8080";
+        }
+        try {
+            return new URI(host);
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
+     *
      * Tests that /config/value returns the value configured in microprofile-config.properties
      */
     @Test
     public void testConfigPropertiesValue() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/config/value")
             .request()
             .get();
@@ -93,7 +78,7 @@ public class MicroProfileConfigIT {
     @Test
     public void testDefaultValue() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/config/required")
             .request()
             .get();
@@ -110,7 +95,7 @@ public class MicroProfileConfigIT {
     @Test
     public void testOptionalValue() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/config/optional")
             .request()
             .get();
@@ -127,7 +112,7 @@ public class MicroProfileConfigIT {
     @Test
     public void testConfigObjectAllProps() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/config/all-props")
             .request()
             .get();
@@ -144,7 +129,7 @@ public class MicroProfileConfigIT {
     @Test
     public void testConfigSourceValue() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/custom-config/value")
             .request()
             .get();
@@ -164,13 +149,13 @@ public class MicroProfileConfigIT {
      * - change the value of `custom.provided.prop` in the `custom.properties` file and verify that it is returned
      * from /custom-config/reloaded-value
      */
-    @Test
+
     public void testConfigSourceReloadedValue() throws IOException {
         Path customPropertiesPath = Paths.get(CustomPropertiesFileProvider.getJBossHome() + "/custom.properties");
         Files.deleteIfExists(customPropertiesPath);
 
         WebTarget target = client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/custom-config/reloaded-value");
 
         Response response =  target.request().get();
@@ -202,7 +187,7 @@ public class MicroProfileConfigIT {
     @Test
     public void testConverterValue() {
         Response response =  client
-            .target(deploymentURL.toString())
+            .target(getHTTPEndpoint())
             .path("/converter/value")
             .request()
             .get();
