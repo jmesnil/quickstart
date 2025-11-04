@@ -101,5 +101,53 @@ include::../shared-doc/undeploy-the-quickstart.adoc[leveloffset=+2]
 // Build and run sections for other environments/builds
 include::../shared-doc/build-and-run-the-quickstart-with-provisioned-server.adoc[leveloffset=+1]
 
-// This quickstart is not openshift compatible
-include::../shared-doc/openshift-incompatibility.adoc[leveloffset=+1]
+== Run on OpenShift
+
+First, we will provision a local WildFly (to be able to use its `add-user.sh` tool):
+
+[source,options="nowrap"]
+----
+mvn clean package
+----
+
+Then we will create the user credentials in a separate directory to inject it in a Kubernetes secret:
+
+[source,options="nowrap"]
+----
+./create-users-secret.sh
+----
+
+There is now an `users-secret` in OpenShift:
+
+[source,options="nowrap"]
+----
+$ oc get secret users-secret
+NAME           TYPE     DATA   AGE
+users-secret   Opaque   5      66m
+----
+
+The application can then be deployed using the Helm Chart for WildFly:
+
+[source,options="nowrap"]
+----
+helm install ejb-remote -f charts/helm.yaml wildfly/wildfly
+----
+
+[NOTE]
+====
+The `users-secret` is mounted in the application deployment so that the user `quickstartUser` is propertly registered by the WildFly application server.
+====
+
+Once the application is deployed, we need to find its route to connect to it:
+
+[source,options="nowrap"]
+----
+export SERVER_HOST=$(oc get route ejb-remote -o jsonpath="{.spec.host}" | tr -d '\n')
+----
+
+We can finally run the tests against the server deployed in OpenShift with:
+
+[source,options="nowrap"]
+----
+mvn verify -Pintegration-testing -Dserver.host=https://${SERVER_HOST}:443
+----

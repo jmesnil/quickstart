@@ -121,6 +121,7 @@
                         <configuration>
                             <discover-provisioning-info>
                                 <version>${version.server}</version>
+                                <context>cloud</context>
                                 <addOns>
                                     <addOn>wildfly-cli</addOn>
                                 </addOns>

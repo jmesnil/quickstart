@@ -1,0 +1,23 @@
+build:
+  uri: https://github.com/jmesnil/quickstart.git
+  ref: WFLY-20611_add-user_cloud
+  contextDir: ejb-remote
+deploy:
+  replicas: 1
+  volumeMounts:
+     - name: users-secret
+       mountPath: /opt/server/standalone/configuration/application-users.properties
+       subPath: application-users.properties
+     - name: users-secret
+       mountPath: /opt/server/standalone/configuration/application-roles.properties
+       subPath: application-roles.properties
+     - name: users-secret
+       mountPath: /opt/server/standalone/configuration/mgmt-roles.properties
+       subPath: mgmt-roles.properties
+     - name: users-secret
+       mountPath: /opt/server/standalone/configuration/mgmt-groups.properties
+       subPath: mgmt-groups.properties
+  volumes:
+     - name: users-secret
+       secret:
+         secretName: users-secret
