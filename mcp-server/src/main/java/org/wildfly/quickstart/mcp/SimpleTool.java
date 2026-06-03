@@ -18,6 +18,12 @@ package org.wildfly.quickstart.mcp;
 
 import org.mcp_java.server.tools.Tool;
 import org.mcp_java.server.tools.ToolArg;
+import org.wildfly.extension.mcp.injection.elicitation.BooleanProperty;
+import org.wildfly.extension.mcp.injection.elicitation.Elicitation;
+import org.wildfly.extension.mcp.injection.elicitation.ElicitationSender;
+import org.wildfly.extension.mcp.injection.elicitation.StringProperty;
+
+import java.util.Optional;
 
 /*
  * Example of a closed-world tool that does not rely on any external system
@@ -29,5 +35,39 @@ public class SimpleTool {
             annotations = @Tool.Annotations(openWorldHint = false, readOnlyHint = true, destructiveHint = false, idempotentHint = true))
     int stringLength(@ToolArg(description = "the string the length of of which we want to calculate") String string) {
         return string.length();
+    }
+
+    @Tool(name = "cancel-flight",
+            description = "Cancel a flight",
+            annotations = @Tool.Annotations(openWorldHint = false))
+    String cancelFlight(@ToolArg(description = "The flight to cancel") String flight,
+        ElicitationSender sender) throws Exception {
+        if (!sender.isFormSupported()) {
+            throw new IllegalStateException("Elicitation Form Mode not supported");
+        }
+
+        Elicitation.FormBuilder elicitation = Elicitation.formBuilder("Confirm the cancellation of the flight %s".formatted(flight));
+        BooleanProperty confirm = elicitation.addBoolean("confirm")
+                .title("Confirm flight cancellation")
+                .description("Do you confirm that the flight %s must be cancelled?".formatted(flight));
+        StringProperty signoff = elicitation.addString("sign-off")
+                .title("Sign-off")
+                .description("Name of the employee to signed-off the flight cancellation");
+
+        Elicitation.Response response = sender.send(elicitation.build());
+        if (response.isCancelled() || response.isDeclined()) {
+            return "Flight was not cancelled";
+        }
+
+        String user = response.getString(signoff).orElse(null);
+        if (user == null) {
+            return "Invalid sign off, do nothing";
+        }
+        boolean confirmed = response.getBoolean(confirm).orElse(false);
+        if (confirmed) {
+            return "Flight was cancelled, action signed off by %s".formatted(user);
+        } else {
+            return "Flight cancellation was refused, action signed off by %s".formatted(user);
+        }
     }
 }

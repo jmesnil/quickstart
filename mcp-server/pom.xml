@@ -75,6 +75,12 @@
             <artifactId>mcp-server-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>org.wildfly.generative-ai</groupId>
+            <artifactId>wildfly-mcp-injection</artifactId>
+            <version>${version.ai.feature-pack}</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- Tests -->
         <dependency>
